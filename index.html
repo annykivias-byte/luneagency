@@ -667,8 +667,16 @@ function build(show){const n=$('ofn').value.trim(),c=$('ofc').value.trim(),w=(fm
  $('tyh').textContent='Спасибо, '+n.split(' ')[0].replace(/^./,c=>c.toUpperCase())+'!';return txt}
 fm.addEventListener('input',()=>build(false));fm.addEventListener('change',()=>build(false));
 function thanks(){of.classList.add('sent');of.querySelector('.pn').scrollTop=0;setTimeout(dust,700)}
-$('ofgo').addEventListener('click',e=>{if(!build(true)){e.preventDefault();return}try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(err){}
- setTimeout(thanks,500)});
+let wantTy=false;
+function showTy(){if(!wantTy)return;wantTy=false;thanks()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(showTy,350)});
+addEventListener('focus',()=>setTimeout(showTy,350));
+$('ofgo').addEventListener('click',e=>{e.preventDefault();if(!build(true))return;try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(err){}
+ const web='https://t.me/dalyzin?text='+encodeURIComponent(txt),app='tg://resolve?domain=dalyzin&text='+encodeURIComponent(txt);
+ wantTy=true;
+ if(matchMedia('(pointer:coarse)').matches){location.href=app;setTimeout(()=>{if(document.visibilityState==='visible'){try{window.open(web,'_blank')}catch(err){}}},1400)}
+ else{let w=null;try{w=window.open(web,'_blank')}catch(err){}if(!w){try{location.href=app}catch(err){}}}
+ setTimeout(()=>{if(document.visibilityState==='visible')showTy()},1800)});
 fm.addEventListener('submit',e=>{e.preventDefault();if(build(true))$('ofgo').click()});
 $('ofback').addEventListener('click',closeOrder);
 /* лунная пыль: мерцающие звёздочки разлетаются от луны, по кругу расходятся тонкие кольца */
@@ -679,12 +687,15 @@ function dust(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  const col=['244,239,230','255,143,129','231,179,138','207,214,218'];
  const S=Array.from({length:46},()=>{const a=Math.random()*6.283,sp=(.6+Math.random()*2.2)*d;return{x:cx+Math.cos(a)*R0,y:cy+Math.sin(a)*R0,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-.4*d,s:(3+Math.random()*7)*d,ph:Math.random()*6.283,c:col[Math.random()*col.length|0],life:1.6+Math.random()*1.8}});
  const star=(X,Y,s,a)=>{x.beginPath();x.moveTo(X,Y-s);x.quadraticCurveTo(X,Y,X+s,Y);x.quadraticCurveTo(X,Y,X,Y+s);x.quadraticCurveTo(X,Y,X-s,Y);x.quadraticCurveTo(X,Y,X,Y-s);x.fill()};
- const t0=performance.now();
- (function f(t){const k=(t-t0)/1000;x.clearRect(0,0,W,H);
+ const P=Array.from({length:42},()=>({x:Math.random()*W,y:-Math.random()*H*.35-10*d,vx:(Math.random()-.5)*1.6*d,vy:(3+Math.random()*3.5)*d,r:(7+Math.random()*9)*d,a:Math.random()*6.283,va:(Math.random()-.5)*.08,w:Math.random()*6.283,c:['224,72,52','236,110,84','245,160,130','190,40,40'][Math.random()*4|0]}));
+ const petal=p=>{x.save();x.translate(p.x,p.y);x.rotate(p.a);x.scale(1,.55+.45*Math.abs(Math.sin(p.w)));x.fillStyle=`rgba(${p.c},.88)`;x.beginPath();x.moveTo(0,-p.r);x.bezierCurveTo(p.r*.95,-p.r*.7,p.r*.8,p.r*.6,0,p.r);x.bezierCurveTo(-p.r*.8,p.r*.6,-p.r*.95,-p.r*.7,0,-p.r);x.fill();x.restore()};
+ let t0=null;
+ (function f(t){if(t0===null)t0=t;const k=(t-t0)/1000;x.clearRect(0,0,W,H);
   for(let i=0;i<3;i++){const q=k-i*.35;if(q>0&&q<1.6){const e=q/1.6;x.strokeStyle=`rgba(244,239,230,${(1-e)*.5})`;x.lineWidth=1.2*d;x.beginPath();x.arc(cx,cy,R0+e*R0*3.2,0,6.283);x.stroke()}}
   S.forEach(p=>{if(k>p.life)return;p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy*=.985;p.vy-=.01*d;const tw=.5+.5*Math.sin(k*9+p.ph),fade=1-k/p.life;
    x.fillStyle=`rgba(${p.c},${fade*(.35+.65*tw)})`;x.shadowColor=`rgba(${p.c},.9)`;x.shadowBlur=10*d;star(p.x,p.y,p.s*(.6+.4*tw),0)});
-  x.shadowBlur=0;if(k<3.8)requestAnimationFrame(f);else c.remove()})(t0)}
+  x.shadowBlur=0;P.forEach(p=>{p.w+=.06;p.a+=p.va;p.x+=p.vx+Math.sin(k*2+p.w)*.6*d;p.y+=p.vy;if(p.y<H+40*d)petal(p)});
+  if(k<5.2)requestAnimationFrame(f);else c.remove()})(performance.now())}
 /* документы внутри страницы */
 document.addEventListener('click',e=>{const a=e.target.closest('[data-doc]');if(!a)return;e.preventDefault();$('dc').innerHTML='';$('dc').appendChild(document.getElementById('tpl-'+a.dataset.doc).content.cloneNode(true));$('doc').classList.add('on');$('doc').querySelector('.dp').scrollTop=0});
 $('docx').addEventListener('click',()=>$('doc').classList.remove('on'));$('doc').addEventListener('click',e=>{if(e.target.id==='doc')$('doc').classList.remove('on')});
