@@ -553,19 +553,19 @@ a{color:inherit}.band{padding:clamp(64px,9vw,140px) max(5vw,20px)}.wrap{max-widt
    <label>Пожелания и сроки<textarea id="ofd"></textarea></label>
    <label class="agree"><input type="checkbox" id="ofp" required><span>Даю <a href="consent.html" data-doc="consent" style="color:inherit">согласие на обработку персональных данных</a> и ознакомлен(а) с <a href="policy.html" data-doc="policy" style="color:inherit">политикой</a></span></label>
    <div class="err" id="ofe" role="alert"></div>
-   <a class="tgb" id="ofgo" href="https://t.me/dalyzin" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.5 2.8 10.7c-.9.4-.9 1.6.1 1.9l4.6 1.4 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.8 3.5c.6.4 1.4.1 1.6-.6l3.2-15.4c.2-.9-.7-1.7-1.6-1.4ZM9.3 14l8.4-7.4-6.6 8.5-.3 3.2L9.3 14Z" fill="currentColor"/></svg><span>Отправить в Telegram</span></a><p class="hint2">Откроется чат с готовым текстом заявки — останется нажать «Отправить».</p>
+   <button type="button" class="tgb" id="ofgo"><span>Отправить заявку по email</span></button><p class="hint2" id="ofstatus" role="status">Откроется ваше почтовое приложение с заполненным письмом. Проверьте его и нажмите «Отправить».</p><button type="button" class="lk" id="ofcopy">Скопировать заявку</button><p class="hint2">Откроется ваше почтовое приложение — в нём нужно нажать «Отправить».</p>
   </form>
   <div class="done" id="ofdone">
    <div class="mwrap"><div class="moon" aria-hidden="true"><i></i></div></div>
    <h3 class="ty" id="tyh">Спасибо!</h3>
-   <p class="tys">Заявка улетела к нам в Telegram. Мы уже думаем над идеями для вашего сайта.</p>
+   <p class="tys">Заявка подготовлена. Отправьте письмо через ваше почтовое приложение.</p>
    <ol class="steps">
     <li class="ok"><b></b>Заявка отправлена</li>
     <li class="now"><b></b>Свяжемся с вами в течение дня</li>
     <li><b></b>Через 3 дня — ваш сайт онлайн</li>
    </ol>
    <button class="pill" type="button" id="ofback" style="width:100%;min-height:58px">Вернуться на сайт</button>
-   <p class="hint2">Telegram не открылся? <a id="oftg" href="https://t.me/dalyzin" target="_blank" rel="noopener" style="color:inherit">Открыть ещё раз</a> или <button type="button" id="ofcp" class="lk">скопировать текст</button></p>
+   <p class="hint2">Связаться также через Telegram? <a id="oftg" href="https://t.me/dalyzin" target="_blank" rel="noopener" style="color:inherit">Открыть ещё раз</a> или <button type="button" id="ofcp" class="lk">скопировать текст</button></p>
   </div></div>
  </div></div>
 </div>
@@ -766,21 +766,26 @@ function build(show){const n=$('ofn').value.trim(),c=$('ofc').value.trim(),w=(fm
  if($('ofs').value.trim())L.push('Соцсети / сайт: '+$('ofs').value.trim());
  if(cart.length)L.push('Корзина: '+cart.map(x=>ALL[x][1]+' (от '+rub(ALL[x][3])+')').join('; '));
  if($('ofd').value.trim())L.push('Пожелания: '+$('ofd').value.trim());
- txt=L.join('\n');const href='https://t.me/dalyzin?text='+encodeURIComponent(txt);$('ofgo').href=href;$('oftg').href=href;
+ txt=L.join('\n');const href='https://t.me/dalyzin?text='+encodeURIComponent(txt);$('oftg').href=href;
  $('tyh').textContent='Спасибо, '+n.split(' ')[0].replace(/^./,c=>c.toUpperCase())+'!';return txt}
 fm.addEventListener('input',()=>build(false));fm.addEventListener('change',()=>build(false));
 function thanks(){of.classList.add('sent');of.querySelector('.pn').scrollTop=0;setTimeout(dust,700)}
-let wantTy=false;
-function showTy(){if(!wantTy)return;wantTy=false;thanks()}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(showTy,350)});
-addEventListener('focus',()=>setTimeout(showTy,350));
-$('ofgo').addEventListener('click',e=>{e.preventDefault();if(!build(true))return;ymGoal('order_sent');try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(err){}
- const web='https://t.me/dalyzin?text='+encodeURIComponent(txt),app='tg://resolve?domain=dalyzin&text='+encodeURIComponent(txt);
- wantTy=true;
- if(matchMedia('(pointer:coarse)').matches){location.href=app;setTimeout(()=>{if(document.visibilityState==='visible'){try{window.open(web,'_blank')}catch(err){}}},1400)}
- else{let w=null;try{w=window.open(web,'_blank')}catch(err){}if(!w){try{location.href=app}catch(err){}}}
- setTimeout(()=>{if(document.visibilityState==='visible')showTy()},1800)});
-fm.addEventListener('submit',e=>{e.preventDefault();if(build(true))$('ofgo').click()});
+// GitHub Pages is static: open a prepared email rather than falsely reporting delivery.
+function emailDraft(){
+ if(!build(true))return;
+ const subject='Заявка с сайта LÜNE — '+$('ofn').value.trim();
+ const mailto='mailto:agencylune@yandex.ru?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(txt);
+ $('ofstatus').textContent='Письмо подготовлено. В почтовом приложении нажмите «Отправить». Пока вы этого не сделали, заявка не получена.';
+ ymGoal('order_email_opened');
+ window.location.href=mailto;
+}
+$('ofgo').addEventListener('click',emailDraft);
+$('ofcopy').addEventListener('click',async()=>{
+ if(!build(true))return;
+ try{await navigator.clipboard.writeText(txt);$('ofstatus').textContent='Текст скопирован. Отправьте его на agencylune@yandex.ru или в Telegram @dalyzin.'}
+ catch(e){$('ofstatus').textContent='Не удалось скопировать текст. Напишите на agencylune@yandex.ru.'}
+});
+fm.addEventListener('submit',e=>{e.preventDefault();emailDraft()});
 $('ofback').addEventListener('click',closeOrder);
 /* лунная пыль: мерцающие звёздочки разлетаются от луны, по кругу расходятся тонкие кольца */
 function dust(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const mo=of.querySelector('.moon');if(!mo)return;
