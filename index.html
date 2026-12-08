@@ -561,10 +561,50 @@ a{color:inherit}.band{padding:clamp(64px,9vw,140px) max(5vw,20px)}.wrap{max-widt
   <div class="toast" id="toast"></div>
 </aside>
 
+<style>
+#lune-cookie-banner[hidden]{display:none!important}
+#lune-cookie-banner{position:fixed;z-index:9999;left:16px;bottom:16px;width:min(440px,calc(100vw - 32px));padding:20px 22px;background:#fff;color:#252525;border:1px solid #d5d0ca;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.2);font:14px/1.5 Arial,sans-serif}
+#lune-cookie-banner p{margin:0 0 14px}
+#lune-cookie-banner .cookie-actions{display:flex;gap:8px;flex-wrap:wrap}
+#lune-cookie-banner button{padding:10px 16px;border:1px solid #252525;border-radius:5px;font:inherit;cursor:pointer;background:#252525;color:#fff}
+#lune-cookie-banner button.secondary{background:#fff;color:#252525}
+#lune-cookie-settings{position:fixed;right:12px;bottom:12px;z-index:999;max-width:145px;border:1px solid #d5d0ca;border-radius:5px;background:#fff;color:#333;padding:7px 10px;font:12px Arial,sans-serif;cursor:pointer}
+#lune-cookie-banner:not([hidden])~#lune-cookie-settings{display:none}
+</style>
+<div id="lune-cookie-banner" role="dialog" aria-label="Настройки аналитики" hidden>
+<p><strong>Аналитические cookies</strong></p>
+<p>Мы используем Яндекс Метрику для анализа посещаемости и улучшения сайта. Метрика запускается только с вашего согласия. <a href="policy.html">Подробнее в политике конфиденциальности</a>.</p>
+<div class="cookie-actions">
+<button id="lune-cookie-accept" type="button">Разрешить аналитику</button>
+<button id="lune-cookie-reject" class="secondary" type="button">Не разрешать</button>
+</div>
+</div>
+<button id="lune-cookie-settings" type="button" aria-label="Изменить выбор аналитических cookies">Настройки cookies</button>
 <script>
-window.YM_ID=0; /* номер счётчика Яндекс Метрики: впишите сюда после создания */
-window.ymGoal=function(n){try{if(window.YM_ID&&window.ym)ym(window.YM_ID,'reachGoal',n)}catch(e){}};
-if(window.YM_ID){(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");ym(window.YM_ID,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:false})}
+window.YM_ID=114964331;
+window.luneAnalyticsEnabled=false;
+window.ymGoal=function(n){try{if(window.luneAnalyticsEnabled&&window.ym)window.ym(window.YM_ID,'reachGoal',n)}catch(e){}};
+function luneStartAnalytics(){
+ if(window.luneAnalyticsEnabled)return;
+ window.luneAnalyticsEnabled=true;
+ (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");
+ window.ym(window.YM_ID,"init",{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true});
+}
+(function(){
+ const key='lune-analytics-consent-v1';
+ const banner=document.getElementById('lune-cookie-banner');
+ const preferences=document.getElementById('lune-cookie-settings');
+ function saved(){try{return localStorage.getItem(key)}catch(e){return null}}
+ function store(value){try{localStorage.setItem(key,value)}catch(e){}}
+ function show(){banner.hidden=false}
+ function hide(){banner.hidden=true}
+ function decide(value){store(value);hide();if(value==='accepted')luneStartAnalytics()}
+ document.getElementById('lune-cookie-accept').addEventListener('click',()=>decide('accepted'));
+ document.getElementById('lune-cookie-reject').addEventListener('click',()=>decide('rejected'));
+ preferences.addEventListener('click',show);
+ if(saved()==='accepted')luneStartAnalytics();
+ else if(saved()!=='rejected')show();
+})();
 </script>
 <script>
 {
