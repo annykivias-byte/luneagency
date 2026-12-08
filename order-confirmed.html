@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Заявка принята · LÜNE</title><style>
+*{box-sizing:border-box}html{background:#0b0b0b;color:#f4efe6}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:32px 22px;font:400 16px/1.55 system-ui,sans-serif}
+main{width:min(100%,520px);display:flex;flex-direction:column;align-items:center;text-align:center}.brand{font:500 16px Georgia,serif;letter-spacing:.23em;margin:0 0 36px}
+.moon{width:120px;height:120px;border-radius:50%;background:#f4efe6;position:relative;overflow:hidden;margin:0 0 28px;animation:glow 2.2s .9s ease-out both}
+.moon i{position:absolute;inset:-2px;border-radius:50%;background:#0b0b0b;animation:phase 1.4s cubic-bezier(.6,0,.2,1) both}
+@keyframes phase{from{transform:translateX(-11px)}to{transform:translateX(126px)}}@keyframes glow{0%{box-shadow:0 0 0 0 #f4efe64d}35%{box-shadow:0 0 45px 8px #f4efe668}100%{box-shadow:0 0 25px 3px #f4efe629}}
+h1{font:400 clamp(32px,8vw,52px)/1.07 Georgia,serif;margin:0 0 14px}p{color:#d7cbbe;margin:0 0 26px;max-width:29em}a{display:inline-block;padding:11px 22px;border:1px solid #b5a89a;border-radius:100px;color:#f4efe6;text-decoration:none}.petals{position:fixed;inset:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.moon,.moon i{animation:none}.moon i{transform:translateX(126px)}}
+</style></head><body><main><div class="brand">LÜNE AGENCY</div><div class="moon" aria-hidden="true"><i></i></div><h1>Заявка принята</h1><p>Спасибо! Команда LÜNE свяжется с вами по указанному контакту.</p><a href="/" target="_top">Вернуться на сайт</a></main>
+<script>function dust(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const mo=document.querySelector('.moon');if(!mo)return;
+ const c=document.createElement('canvas');c.className='petals';document.body.appendChild(c);const x=c.getContext('2d'),d=Math.min(devicePixelRatio||1,2);
+ const W=c.width=innerWidth*d,H=c.height=innerHeight*d;c.style.width='100%';c.style.height='100%';
+ const r=mo.getBoundingClientRect(),cx=(r.left+r.width/2)*d,cy=(r.top+r.height/2)*d,R0=r.width/2*d;
+ const col=['244,239,230','255,143,129','231,179,138','207,214,218'];
+ const S=Array.from({length:46},()=>{const a=Math.random()*6.283,sp=(.6+Math.random()*2.2)*d;return{x:cx+Math.cos(a)*R0,y:cy+Math.sin(a)*R0,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-.4*d,s:(3+Math.random()*7)*d,ph:Math.random()*6.283,c:col[Math.random()*col.length|0],life:1.6+Math.random()*1.8}});
+ const star=(X,Y,s,a)=>{x.beginPath();x.moveTo(X,Y-s);x.quadraticCurveTo(X,Y,X+s,Y);x.quadraticCurveTo(X,Y,X,Y+s);x.quadraticCurveTo(X,Y,X-s,Y);x.quadraticCurveTo(X,Y,X,Y-s);x.fill()};
+ const P=Array.from({length:42},()=>({x:Math.random()*W,y:-Math.random()*H*.35-10*d,vx:(Math.random()-.5)*1.6*d,vy:(3+Math.random()*3.5)*d,r:(7+Math.random()*9)*d,a:Math.random()*6.283,va:(Math.random()-.5)*.08,w:Math.random()*6.283,c:['224,72,52','236,110,84','245,160,130','190,40,40'][Math.random()*4|0]}));
+ const petal=p=>{x.save();x.translate(p.x,p.y);x.rotate(p.a);x.scale(1,.55+.45*Math.abs(Math.sin(p.w)));x.fillStyle=`rgba(${p.c},.88)`;x.beginPath();x.moveTo(0,-p.r);x.bezierCurveTo(p.r*.95,-p.r*.7,p.r*.8,p.r*.6,0,p.r);x.bezierCurveTo(-p.r*.8,p.r*.6,-p.r*.95,-p.r*.7,0,-p.r);x.fill();x.restore()};
+ let t0=null;
+ (function f(t){if(t0===null)t0=t;const k=(t-t0)/1000;x.clearRect(0,0,W,H);
+  for(let i=0;i<3;i++){const q=k-i*.35;if(q>0&&q<1.6){const e=q/1.6;x.strokeStyle=`rgba(244,239,230,${(1-e)*.5})`;x.lineWidth=1.2*d;x.beginPath();x.arc(cx,cy,R0+e*R0*3.2,0,6.283);x.stroke()}}
+  S.forEach(p=>{if(k>p.life)return;p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy*=.985;p.vy-=.01*d;const tw=.5+.5*Math.sin(k*9+p.ph),fade=1-k/p.life;
+   x.fillStyle=`rgba(${p.c},${fade*(.35+.65*tw)})`;x.shadowColor=`rgba(${p.c},.9)`;x.shadowBlur=10*d;star(p.x,p.y,p.s*(.6+.4*tw),0)});
+  x.shadowBlur=0;P.forEach(p=>{p.w+=.06;p.a+=p.va;p.x+=p.vx+Math.sin(k*2+p.w)*.6*d;p.y+=p.vy;if(p.y<H+40*d)petal(p)});
+  if(k<5.2)requestAnimationFrame(f);else c.remove()})(performance.now())}
+window.addEventListener('load',()=>setTimeout(dust,700),{once:true});</script></body></html>
